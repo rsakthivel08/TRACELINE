@@ -1,6 +1,8 @@
 # Traceline
 
-**Live app:** _not deployed yet — see [Deploy](#deploy)._ 
+**Live app:** <https://traceline-rkx4.onrender.com>
+
+The free Render instance sleeps when idle, so the first load can take ~30 seconds.
 
 An incident workbench: upload logs, metrics, source code and past runbooks, get a cited
 root-cause analysis and a proposed multi-file patch, run reproduction and regression tests
