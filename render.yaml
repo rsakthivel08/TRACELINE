@@ -17,8 +17,6 @@ services:
         sync: false
       - key: TOKEN_ENCRYPTION_KEY
         generateValue: true
-      - key: MANAGER_INVITE_CODE
-        sync: false
     # The free plan has an ephemeral filesystem, so data/traceline.db (accounts,
     # incidents, saved Git tokens) is rebuilt on every deploy. For durable data,
     # switch to plan: starter and add:
