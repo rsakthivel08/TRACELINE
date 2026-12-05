@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+server.js
+# Local SQLite database (accounts, sessions, incidents, encrypted tokens)
+data/
+# Local tooling / scratch files
+.freebuff/
+.aistudio/
+.cloud-attachments/
+.tmp-verify-probe.mjs

@@ -1,0 +1,6 @@
+{
+  "name": "Traceline",
+  "description": "Autonomous AI on-call engineer for real log correlation, root-cause tracing, patch drafting, and sandboxed fix verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
