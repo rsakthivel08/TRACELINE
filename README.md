@@ -132,16 +132,22 @@ host, not a static or edge platform.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rsakthivel08/TRACELINE)
 
-`render.yaml` builds the `Dockerfile` and creates the web service. It asks for `GEMINI_API_KEY` and
-generates `TOKEN_ENCRYPTION_KEY` (add `MANAGER_INVITE_CODE` later in the dashboard if you want
-manager sign-up gated). The first boot creates the database and seeds the demo accounts at the URL
-Render shows in the dashboard.
+`render.yaml` uses Render's **native Node runtime** (no Docker build): Render installs the
+dependencies, runs `npm run build` (Vite client + compiled `server.js`), then `npm start`. It asks
+for `GEMINI_API_KEY`, sets `HOST=0.0.0.0`, pins `NODE_VERSION` and generates
+`TOKEN_ENCRYPTION_KEY` (add `MANAGER_INVITE_CODE` later in the dashboard if you want manager
+sign-up gated). The first boot creates the database and seeds the demo accounts at the URL Render
+shows in the dashboard.
+
+Only the Node toolchain is present there, so TypeScript/JavaScript verification runs while Python,
+Go and Java patches report `errored` (missing toolchain) instead of a proven fix.
 
 The free instance has an ephemeral filesystem, so `data/traceline.db` resets on redeploy or when
 the service idles out (the demo accounts are reseeded). For durable accounts, incidents and saved
-Git tokens, move the plan to `starter` and mount a disk at `/app/data`, as noted in `render.yaml`.
+Git tokens, move the plan to `starter` and mount a disk at `/opt/render/project/src/data`, as
+noted in `render.yaml`.
 
-Any other container host works the same way:
+Any container host can use the included `Dockerfile`, which also installs Python for the sandbox:
 
 ```bash
 docker build -t traceline .

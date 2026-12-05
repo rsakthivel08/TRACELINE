@@ -1,26 +1,33 @@
-# Render blueprint: creates the web service straight from this repository.
+# Render blueprint: creates the Node web service straight from this repository.
 # https://render.com/deploy?repo=https://github.com/rsakthivel08/TRACELINE
 services:
   - type: web
     name: traceline
-    runtime: docker
+    runtime: node
     plan: free
-    dockerfilePath: ./Dockerfile
+    # Render installs dependencies before this command (dev deps included, since
+    # NODE_ENV=production is only set at runtime).
+    buildCommand: npm run build
+    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
-      # Containers must listen on every interface; Render routes HTTPS to $PORT.
+      # node:sqlite needs Node >= 22.5; pin Render's documented 24.x release.
+      - key: NODE_VERSION
+        value: "24.22.1"
+      # A hosted process must listen beyond loopback; Render routes HTTPS to $PORT.
       - key: HOST
         value: 0.0.0.0
       - key: GEMINI_API_KEY
         sync: false
       - key: TOKEN_ENCRYPTION_KEY
         generateValue: true
-    # The free plan has an ephemeral filesystem, so data/traceline.db (accounts,
-    # incidents, saved Git tokens) is rebuilt on every deploy. For durable data,
-    # switch to plan: starter and add:
+    # Render sets NODE_ENV=production at runtime, so the server serves dist/ and
+    # marks session cookies Secure.
+    #
+    # The free plan has an ephemeral filesystem: data/traceline.db (accounts,
+    # incidents, saved Git tokens) is rebuilt on every deploy or spin-down. For
+    # durable data, switch to plan: starter and mount a disk:
     #   disk:
     #     name: traceline-data
-    #     mountPath: /app/data
+    #     mountPath: /opt/render/project/src/data
     #     sizeGB: 1
