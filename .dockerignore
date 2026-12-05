@@ -1,0 +1,14 @@
+node_modules
+dist
+server.js
+data
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+.freebuff
+.aistudio
+.cloud-attachments
+.tmp-verify-probe.mjs

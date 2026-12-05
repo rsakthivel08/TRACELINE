@@ -1,5 +1,7 @@
 # Traceline
 
+**Live app:** _not deployed yet — see [Deploy](#deploy)._ 
+
 An incident workbench: upload logs, metrics, source code and past runbooks, get a cited
 root-cause analysis and a proposed multi-file patch, run reproduction and regression tests
 against the original and patched code in a restricted sandbox, then sign off, open a pull
@@ -112,28 +114,38 @@ npm start               # node server.js (NODE_ENV=production, serves dist/)
 
 Other scripts: `npm run lint` / `npm run typecheck` (both `tsc --noEmit`), `npm run clean`.
 
-## Limits and security caveats
+## Demo accounts
 
-- **Session auth, not SSO.** Every `/api/*` route except health, login and register requires a
-  session cookie; incidents are scoped to their owner and approvals require the manager role.
-  There is no email verification, password reset or audit log. Run it locally, and add SSO and
-  TLS termination before exposing it.
-- **The sandbox is restricted, not a security boundary.** Node runs with the permission model when
-  the runtime supports it, a scrubbed environment and a network/child-process guard. Python gets a
-  `sitecustomize` guard and a workspace-only read policy. Go and Java only get a scrubbed environment,
-  temporary working directory, memory limits, a timeout and an output cap; their runtimes are not
-  isolated from the network or filesystem. Use a locked-down container/VM for untrusted code.
-- TypeScript tests may import local files with their real relative paths; arbitrary npm packages
-  are not bundled (Node built-ins are available). Go tests must live in the target package; Java
-  classes use their declared public class names.
-- **Active patch proposals**: the one-click rollback restores every file to its original code and
-  clears the current verification result. Past verification runs stay in the incident history.
-- Verification history is stored with the incident (newest 10 runs, with sandbox output trimmed
-  to 4 KB per side); the current run keeps the full output.
-- Prompt content is truncated per artifact at 350 lines (the prompt says so explicitly), and
-  uploaded evidence is sent verbatim to the configured model providers.
-- Demo accounts: `demo.employee@traceline.dev` and `demo.manager@traceline.dev`, password
-  `TraceDemo!23`, shown on the sign-in page. The demo employee starts with three sample incidents.
-- No automated tests or CI are present yet.
+- Employee: `demo.employee@traceline.dev`
+- Manager: `demo.manager@traceline.dev`
+- Password: `TraceDemo!23`
+
+The sign-in page lists them; the demo employee starts with three sample incidents.
+
+## Deploy
+
+The server needs a long-running Node process with a writable filesystem — Node 24 for
+`node:sqlite`, plus local toolchains for the verification sandbox — so it deploys to a container
+host, not a static or edge platform.
+
+**Render (one click):**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rsakthivel08/TRACELINE)
+
+`render.yaml` builds the `Dockerfile` and creates the web service. It asks for `GEMINI_API_KEY`
+and an optional `MANAGER_INVITE_CODE`, and generates `TOKEN_ENCRYPTION_KEY`. The first boot
+creates the database and seeds the demo accounts at the URL Render shows in the dashboard.
+
+The free instance has an ephemeral filesystem, so `data/traceline.db` resets on redeploy or when
+the service idles out (the demo accounts are reseeded). For durable accounts, incidents and saved
+Git tokens, move the plan to `starter` and mount a disk at `/app/data`, as noted in `render.yaml`.
+
+Any other container host works the same way:
+
+```bash
+docker build -t traceline .
+docker run -p 3000:3000 -e HOST=0.0.0.0 -e GEMINI_API_KEY=... -e TOKEN_ENCRYPTION_KEY=... \
+  -v traceline-data:/app/data traceline
+```
 
 Originally scaffolded with AI Studio.

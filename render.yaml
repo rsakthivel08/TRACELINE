@@ -1,0 +1,28 @@
+# Render blueprint: creates the web service straight from this repository.
+# https://render.com/deploy?repo=https://github.com/rsakthivel08/TRACELINE
+services:
+  - type: web
+    name: traceline
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Containers must listen on every interface; Render routes HTTPS to $PORT.
+      - key: HOST
+        value: 0.0.0.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: MANAGER_INVITE_CODE
+        sync: false
+    # The free plan has an ephemeral filesystem, so data/traceline.db (accounts,
+    # incidents, saved Git tokens) is rebuilt on every deploy. For durable data,
+    # switch to plan: starter and add:
+    #   disk:
+    #     name: traceline-data
+    #     mountPath: /app/data
+    #     sizeGB: 1
