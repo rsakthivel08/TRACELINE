@@ -1932,6 +1932,13 @@ async function startServer() {
   app.post('/api/integrations/token', (req: Request, res: Response) => {
     const user = auth.requireUser(req, res);
     if (!user) return;
+    if (user.role === 'manager') {
+      res.status(403).json({
+        error:
+          'Managers approve fixes; the employee who owns the incident saves the Git token and opens the pull request.',
+      });
+      return;
+    }
     const provider = req.body?.provider;
     const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
     if (!vault.isTokenProvider(provider)) {
@@ -1980,6 +1987,13 @@ async function startServer() {
     try {
       const user = auth.requireUser(req, res);
       if (!user) return;
+      if (user.role === 'manager') {
+        res.status(403).json({
+          error:
+            'Managers approve fixes; only the employee who owns the incident can open the pull request.',
+        });
+        return;
+      }
       const input = normalizePullRequestInput(req.body);
       const incidentId =
         typeof req.body?.incidentId === 'string' ? req.body.incidentId.trim() : '';

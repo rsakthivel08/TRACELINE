@@ -684,13 +684,16 @@ export function PatchVerificationPanel({
         )}
       </section>
 
-      <PullRequestPanel
-        incidentId={incidentId}
-        incidentTitle={incidentTitle}
-        analysis={analysis}
-        verification={verification}
-        status={status}
-      />
+      {/* The pull-request hand-off belongs to the owning employee; managers approve only. */}
+      {!isManager && (
+        <PullRequestPanel
+          incidentId={incidentId}
+          incidentTitle={incidentTitle}
+          analysis={analysis}
+          verification={verification}
+          status={status}
+        />
+      )}
     </div>
   );
 }
