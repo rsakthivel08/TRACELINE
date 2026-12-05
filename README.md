@@ -94,9 +94,8 @@ provider key. Accounts and pull requests additionally use:
 - `MANAGER_INVITE_CODE` — optional; when set, manager sign-up requires it.
 - `SESSION_TTL_DAYS` — session cookie lifetime (default 7).
 - `GITHUB_REPO` (optional default repository) and `GITLAB_PROJECT` / `GITLAB_BASE_URL`.
-- `GITHUB_TOKEN` / `GITLAB_TOKEN` — fallback for the demo accounts only, so the demo employee can
-  open a pull request without pasting a token. Real users save their own token once in the
-  pull-request panel; managers never see that panel.
+- `GITHUB_TOKEN` / `GITLAB_TOKEN` are now only a fallback for the demo accounts. Real users
+  save their own token once in the pull-request panel.
 
 The server binds `127.0.0.1` by default. Set `HOST=0.0.0.0` only behind a trusted proxy.
 
