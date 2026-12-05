@@ -5,9 +5,11 @@ services:
     name: traceline
     runtime: node
     plan: free
-    # Render installs dependencies before this command (dev deps included, since
-    # NODE_ENV=production is only set at runtime).
-    buildCommand: npm run build
+    # Install explicitly: Render's own install step runs outside this build
+    # directory, so `vite` was not on PATH when the build started. --include=dev
+    # keeps the Vite/Tailwind build deps even if NODE_ENV=production leaks into
+    # the build environment.
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -17,6 +19,9 @@ services:
       # A hosted process must listen beyond loopback; Render routes HTTPS to $PORT.
       - key: HOST
         value: 0.0.0.0
+      # The buildCommand above performs the install, so skip Render's own one.
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
       - key: GEMINI_API_KEY
         sync: false
       - key: TOKEN_ENCRYPTION_KEY

@@ -132,9 +132,11 @@ host, not a static or edge platform.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rsakthivel08/TRACELINE)
 
-`render.yaml` uses Render's **native Node runtime** (no Docker build): Render installs the
-dependencies, runs `npm run build` (Vite client + compiled `server.js`), then `npm start`. It asks
-for `GEMINI_API_KEY`, sets `HOST=0.0.0.0`, pins `NODE_VERSION` and generates
+`render.yaml` uses Render's **native Node runtime** (no Docker build). Its build command installs
+the dependencies itself (`npm ci --include=dev`) and then runs `npm run build` (Vite client +
+compiled `server.js`); Render's own install step is skipped with `SKIP_INSTALL_DEPS`, because that
+step runs outside the build directory and left `vite` off the PATH. Start is `npm start`. The
+blueprint asks for `GEMINI_API_KEY`, sets `HOST=0.0.0.0`, pins `NODE_VERSION` and generates
 `TOKEN_ENCRYPTION_KEY` (add `MANAGER_INVITE_CODE` later in the dashboard if you want manager
 sign-up gated). The first boot creates the database and seeds the demo accounts at the URL Render
 shows in the dashboard.
